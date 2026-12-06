@@ -229,6 +229,8 @@ The frontend communicates with the deployed backend through an API URL configure
 
 The hosted database keeps application records persistent across app refreshes and restarts.
 
+**Note on free-tier hosting:** The backend is hosted on Render's free tier. After a period of inactivity, the service may spin down. The first request can take longer while the backend starts up. Subsequent requests should be faster.
+
 ## What I Learned
 
 Since this was my first full-stack project, the biggest learning experience was understanding how all the different parts of an application work together. I gained a practical understanding of how a frontend communicates with a backend, how data moves through an API, and how it is stored, validated, and presented to the user.
