@@ -2,7 +2,10 @@
 
 A full-stack job application tracker designed to bring application management and progress tracking into one place.
 
-ApplyFlow combines an interactive dashboard, application management, and progress analytics, built with Python, Streamlit, FastAPI, and SQLite.
+ApplyFlow combines an interactive dashboard, application management, and progress analytics, built with Python, Streamlit, FastAPI, and PostgreSQL.
+
+**Live Demo:** https://applyflow-neelam.streamlit.app  
+**GitHub Repository:** https://github.com/neelamcs/ApplyFlow
 
 ## Screenshots
 
@@ -22,7 +25,7 @@ ApplyFlow combines an interactive dashboard, application management, and progres
 
 ![Add Application](frontend/screenshots/add-application.png)
 
-*Note: The screenshots use fictional sample application data for demonstration purposes.*
+*Note: Screenshots use fictional sample application data for demonstration purposes.*
 
 ## Features
 
@@ -36,6 +39,7 @@ ApplyFlow combines an interactive dashboard, application management, and progres
 - Track interview, offer, and rejection rates.
 - Validate user input through Pydantic schemas.
 - Handle API errors and missing application records.
+- Store application data in a persistent hosted PostgreSQL database.
 
 ## Tech Stack
 
@@ -44,31 +48,40 @@ ApplyFlow combines an interactive dashboard, application management, and progres
 | Python | Core programming language |
 | Streamlit | Frontend and interactive dashboard |
 | FastAPI | Backend REST API |
-| SQLite | Database |
+| PostgreSQL (Neon) | Production database |
+| SQLite | Local development database |
 | SQLAlchemy | Database ORM |
 | Pydantic | Data validation |
 | Requests | Frontend-to-backend API communication |
 | Pandas | Data processing and dashboard analytics |
+| Render | Backend deployment |
+| Streamlit Community Cloud | Frontend deployment |
 
 ## Architecture
 
-ApplyFlow follows a frontend-backend architecture. The Streamlit frontend communicates with the FastAPI backend through HTTP requests. The backend handles application logic and database operations using SQLAlchemy and SQLite.
+ApplyFlow follows a frontend-backend architecture. The Streamlit frontend communicates with the FastAPI backend through HTTP requests. The backend handles application logic, validation, and database operations using SQLAlchemy.
+
+The production application uses Neon PostgreSQL, while local development uses SQLite by default.
 
 ```text
-Streamlit Frontend
-       |
-       v
-   API Client
-   (Requests)
-       |
-       v
- FastAPI REST API
-       |
-       v
-  SQLAlchemy ORM
-       |
-       v
-  SQLite Database
+       Streamlit Frontend
+               |
+               v
+           API Client
+            (Requests)
+               |
+               v
+        FastAPI REST API
+               |
+               v
+          SQLAlchemy
+               |
+               v
+       Database Connection
+          /          \
+         v            v
+  Neon PostgreSQL   SQLite
+   (Production)     (Local)
 ```
 
 ## Project Structure
@@ -106,6 +119,7 @@ ApplyFlow/
 
 - Python 3.10 or later
 - pip
+- Git
 
 ### 1. Clone the repository
 
@@ -164,11 +178,13 @@ streamlit run frontend/app.py
 
 The Streamlit application will open in your browser.
 
+By default, local development uses SQLite. The application can use PostgreSQL when a `DATABASE_URL` environment variable is configured.
+
 ## Demo Data
 
 ApplyFlow includes an optional script to populate the dashboard with fictional sample applications.
 
-With the backend running and the virtual environment activated, open another terminal and run:
+With the backend running and the virtual environment activated, run:
 
 ```bash
 python seed_demo.py
@@ -192,9 +208,26 @@ These records are intended for demonstration and testing purposes.
 
 ## Database
 
-ApplyFlow uses SQLite to store job application records. SQLAlchemy handles database interactions through an ORM model, while Pydantic schemas validate incoming and outgoing data.
+ApplyFlow uses SQLAlchemy as its ORM to interact with the database.
 
-The database tables are initialized automatically when the backend starts. The local database file is stored in `backend/applyflow.db` and excluded from version control through `.gitignore`.
+- **Local development:** SQLite stores records in `backend/applyflow.db`.
+- **Production:** Neon PostgreSQL stores hosted application data.
+- Database tables are initialized automatically when the backend starts.
+- Database credentials are supplied through environment variables and are not committed to the repository.
+
+## Deployment
+
+ApplyFlow is deployed using three services:
+
+| Component | Platform | Responsibility |
+|---|---|---|
+| Frontend | Streamlit Community Cloud | Hosts the user interface |
+| Backend | Render | Hosts the FastAPI REST API |
+| Database | Neon | Hosts the PostgreSQL database |
+
+The frontend communicates with the deployed backend through an API URL configured using Streamlit secrets.
+
+The hosted database keeps application records persistent across app refreshes and restarts.
 
 ## What I Learned
 
@@ -202,9 +235,11 @@ Since this was my first full-stack project, the biggest learning experience was 
 
 Working on ApplyFlow also taught me to build features incrementally and test each layer before moving on. For example, testing the API with blank and whitespace-only company and role names helped me understand why validation needs to happen at the backend, not just in the frontend.
 
+I also gained hands-on experience with database integration, environment variables, Git, GitHub, and deploying a full-stack application using cloud platforms.
+
 ## Future Improvements
 
-- Deploy the application so it can be accessed online.
 - Add user authentication and individual application tracking.
 - Introduce reminders and follow-up scheduling.
 - Add application data export functionality.
+- Improve analytics with additional application insights.
